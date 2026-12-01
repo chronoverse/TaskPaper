@@ -1021,6 +1021,7 @@ class OutlineEditor
         else
           splitText = startItem.bodyAttributedSubstringFromRange(startOffset, -1)
           startItem.replaceBodyRange(startOffset, -1, '')
+          @autoTagItem(startItem)
           @moveSelectionToItems(startItem, -1)
           if prefix and splitText.string.indexOf(prefix) isnt 0
             splitText.insertText(0, prefix)
@@ -1029,6 +1030,19 @@ class OutlineEditor
           else
             @insertItem(splitText, false, autoIndent)
     @scrollRangeToVisible()
+
+  # TaskPaperTag experiment: when Return ends a task line whose text ends in
+  # "!" or "?", add @followup or @question. Tags are only ever added, never
+  # removed; once added they behave like tags the user typed by hand.
+  autoTagItem: (item) ->
+    body = item.bodyString
+    return unless /^-\s/.test(body)
+    content = body.replace(/(\s+@[^\s()!?]+(\((\\\(|\\\)|[^()])*\))?)+\s*$/, '').replace(/\s+$/, '')
+    tag = switch content[content.length - 1]
+      when '!' then 'data-followup'
+      when '?' then 'data-question'
+    if tag and not item.hasAttribute(tag)
+      item.setAttribute(tag, '')
 
   insertNewlineWithoutIndent: (e) ->
     @insertNewline(e, false, false)

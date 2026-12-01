@@ -53195,6 +53195,7 @@ var bircheditor =
 	          } else {
 	            splitText = startItem.bodyAttributedSubstringFromRange(startOffset, -1);
 	            startItem.replaceBodyRange(startOffset, -1, '');
+	            _this.autoTagItem(startItem);
 	            _this.moveSelectionToItems(startItem, -1);
 	            if (prefix && splitText.string.indexOf(prefix) !== 0) {
 	              splitText.insertText(0, prefix);
@@ -53208,6 +53209,26 @@ var bircheditor =
 	      };
 	    })(this));
 	    return this.scrollRangeToVisible();
+	  };
+	
+	  OutlineEditor.prototype.autoTagItem = function(item) {
+	    var body, content, tag;
+	    body = item.bodyString;
+	    if (!/^-\s/.test(body)) {
+	      return;
+	    }
+	    content = body.replace(/(\s+@[^\s()!?]+(\((\\\(|\\\)|[^()])*\))?)+\s*$/, '').replace(/\s+$/, '');
+	    tag = (function() {
+	      switch (content[content.length - 1]) {
+	        case '!':
+	          return 'data-followup';
+	        case '?':
+	          return 'data-question';
+	      }
+	    })();
+	    if (tag && !item.hasAttribute(tag)) {
+	      return item.setAttribute(tag, '');
+	    }
 	  };
 	
 	  OutlineEditor.prototype.insertNewlineWithoutIndent = function(e) {
